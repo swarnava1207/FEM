@@ -14,12 +14,12 @@ Coord = np.array([
     [0,   1],
     [1,   1],
     [1/2, 1/2]
-], dtype=float)
+], dtype=float)*2 - 1
 
 Elem = np.array([
-    [1, 2, 5],
-    [1, 5, 3],
-    [3, 5, 4],
+    [5, 1, 2],
+    [5, 3, 1],
+    [5, 4, 3],
     [5, 2, 4]
 ], dtype=int)  # Adjust for zero-indexing
 
@@ -64,8 +64,8 @@ def visualize_mesh(Coord, Elem, Db, Nb):
         plt.plot(Coord[edge, 0], Coord[edge, 1], color='orange', linewidth=2, zorder=6)
 
     # Set limits and labels
-    plt.xlim(-0.1, 1.1)
-    plt.ylim(-0.1, 1.1)
+    plt.xlim(-1.5, 1.5)
+    plt.ylim(-1.5, 1.5)
     plt.xlabel('X-axis')
     plt.ylabel('Y-axis')
     plt.title('Visualization of Points, Edges, and Triangles')

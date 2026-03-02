@@ -62,6 +62,7 @@ def P1(Coord, Elem, Db, Nb, f, u_D, u_N):
     b -= A @ uh
     A = A[free_nodes-1,:][:,free_nodes-1]
     b = b[free_nodes-1]
+    # print(A)
     uh[free_nodes-1] = spsolve(A.tocsr(), b)
     return uh
 

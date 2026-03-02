@@ -1,5 +1,5 @@
 from square_mesh import visualize_mesh, Coord, Elem, Db, Nb
-from P2 import P2
+from P1 import P1
 from mesh_uniform import refine_uniform
 import numpy as np
 import matplotlib.pyplot as plt
@@ -29,7 +29,7 @@ h1_errors = []
 for _ in range(num):
     Coord, Elem, Db, Nb = refine_uniform(Coord, Elem, Db, Nb)
 
-    uh = P2(Coord, Elem, Db, Nb, f, u_D, u_N)
+    uh = P1(Coord, Elem, Db, Nb, f, u_D, u_N)
 
     # print("Numerical Solution at Nodes:")
     # print(uh)

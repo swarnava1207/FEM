@@ -164,7 +164,7 @@ for _ in range(num):
                 quadrature_weight = ref_area * w * detJ  # Full integration weight
 
                 l2_sq += quadrature_weight * (u_val - u_ex)**2
-                h1_sq += quadrature_weight * np.sum((grad_u_h - grad_ex)**2)
+                # h1_sq += quadrature_weight * np.sum((grad_u_h - grad_ex)**2)
 
         return np.sqrt(l2_sq), np.sqrt(h1_sq + l2_sq)
 

@@ -109,8 +109,9 @@ def compute_l2_error_simple(Coord, Elem, uh, n2ed):
 print("="*60)
 print("Testing L2 error computation")
 print("="*60)
-
-for ref in range(2):
+l2_errors = []
+x = []
+for ref in range(6):
     print(f"\n--- Refinement {ref} ---")
     if ref > 0:
         Coord, Elem, Db, Nb = refine_uniform(Coord, Elem, Db, Nb)
@@ -122,7 +123,35 @@ for ref in range(2):
 
     # Compute mesh info
     n2ed = node2edge(Coord, Elem, node2ele(Coord, Elem))
-
+    v0 = Coord[Elem[0,0] - 1]
+    v1 = Coord[Elem[0,1] - 1]
+    v2 = Coord[Elem[0,2] - 1]
+    h = np.sqrt(np.abs(np.linalg.det(np.array([[1, v0[0], v0[1]],
+                                        [1, v1[0], v1[1]],
+                                        [1, v2[0], v2[1]]]))))
+    x.append(h)
     # Compute L2 error
     l2_err = compute_l2_error_simple(Coord, Elem, uh, n2ed)
     print(f"L2 error = {l2_err:.10f}")
+    l2_errors.append(l2_err)
+
+
+import matplotlib.pyplot as plt
+
+x = np.array(x)
+l2_errors = np.array(l2_errors)
+l2_sq = [i**2 for i in l2_errors]
+l2_sq = np.array(l2_sq)
+plt.figure(figsize=(10, 6))
+sloppe_l2_calculated = np.log(l2_errors[-1]/l2_errors[0]) / np.log(x[-1]/x[0])
+plt.loglog(x, l2_errors, '-o', label=f'L2 Error (P2) with {sloppe_l2_calculated}', linewidth=2)
+plt.loglog(x, x**3 * (l2_sq[0]/(x[0]**3)), '--', color='gray', label='O(h^3)')
+plt.loglog(x, l2_sq, color='gray', label='O(h^3)')
+
+plt.xlabel('Mesh size h')
+plt.ylabel('Error Norms')
+plt.title('Convergence Rates for P2 Elements')
+plt.legend()
+plt.grid(True, which="both", ls="--")
+plt.show()
+
