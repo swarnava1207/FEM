@@ -97,3 +97,32 @@ plt.legend()
 plt.grid(True, which="both", ls="--")
 plt.show()
 visualize_mesh(Coord, Elem, Db,Nb)
+
+import plotly.graph_objects as go
+
+print("Generating interactive 3D plot...")
+
+# Extract coordinates and 0-indexed elements
+x = Coord[:, 0]
+y = Coord[:, 1]
+triangles = Elem - 1
+
+# Create the 3D mesh figure
+fig = go.Figure(data=[go.Mesh3d(
+    x=x, y=y, z=uh,
+    i=triangles[:, 0], j=triangles[:, 1], k=triangles[:, 2],
+    colorscale='Plasma',
+    intensity=uh,  # Color by the solution value
+    showscale=True
+)])
+
+fig.update_layout(
+    title=f'Interactive P1-adaptive Solution (h = {h[-1]:.4f})',
+    scene=dict(xaxis_title='X', yaxis_title='Y', zaxis_title='u_h'),
+    width=900, height=700
+)
+
+# Save as a standalone HTML file
+html_filename = 'P1-adaptive_solution_interactive.html'
+fig.write_html(html_filename)
+print(f"Successfully saved interactive plot to '{html_filename}'.")

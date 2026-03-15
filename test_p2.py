@@ -179,7 +179,7 @@ for _ in range(num):
                                                 [1, v1[0], v1[1]], 
                                                 [1, Coord[Elem[0,2]-1][0], Coord[Elem[0,2]-1][1]]])))
     h.append(current_h)
-
+    print(f"Refinement {_+1}: h = {current_h:.4f}, L2 Error = {l2:.4e}, H1 Error = {h1:.4e}")
 # --- PLOTTING ---
 x = np.array(h)
 
@@ -200,3 +200,85 @@ plt.title('Convergence Rates for P2 Elements')
 plt.legend()
 plt.grid(True, which="both", ls="--")
 plt.show()
+
+
+import numpy as np
+import plotly.graph_objects as go
+from mesh_uniform import edge2ele, node2edge, node2ele
+
+def plot_p2_surface_plotly(Coord, Elem, uh, filename='p2_solution_interactive.html'):
+    print("Preparing P2 sub-mesh for 3D rendering...")
+    
+    Nd = Coord.shape[0]
+    Ne = Elem.shape[0]
+    
+    # 1. Reconstruct edge information to find midpoint coordinates
+    n2el = node2ele(Coord, Elem)
+    n2ed = node2edge(Coord, Elem, n2el)
+    ed2el = edge2ele(Coord, Elem, n2ed, n2el)
+    Ned = ed2el.shape[0]
+    
+    # Calculate exact coordinates of the midpoints
+    midpoints = np.zeros((Ned, 2))
+    for j in range(Ned):
+        n1, n2 = ed2el[j, 0] - 1, ed2el[j, 1] - 1
+        midpoints[j, :] = 0.5 * (Coord[n1, :] + Coord[n2, :])
+        
+    # Combine vertex and midpoint coordinates into one massive array
+    # Indices 0 to Nd-1 are vertices; Nd to Nd+Ned-1 are midpoints
+    full_Coord = np.vstack((Coord, midpoints))
+    x = full_Coord[:, 0]
+    y = full_Coord[:, 1]
+    
+    # 2. Subdivide each P2 triangle into 4 P1 sub-triangles
+    sub_triangles = []
+    
+    for e in range(Ne):
+        # Original vertices (0-indexed)
+        v0 = Elem[e, 0] - 1
+        v1 = Elem[e, 1] - 1
+        v2 = Elem[e, 2] - 1
+        
+        # Find midpoint indices (using your exact diagonal indexing logic)
+        # m0 is opposite v0 (connects v1, v2)
+        m0 = n2ed[v1, :][:, v2].diagonal()[0] + Nd - 1
+        # m1 is opposite v1 (connects v2, v0)
+        m1 = n2ed[v2, :][:, v0].diagonal()[0] + Nd - 1
+        # m2 is opposite v2 (connects v0, v1)
+        m2 = n2ed[v0, :][:, v1].diagonal()[0] + Nd - 1
+        
+        # Create the 4 sub-triangles
+        sub_triangles.append([v0, m2, m1])  # Corner 0
+        sub_triangles.append([v1, m0, m2])  # Corner 1
+        sub_triangles.append([v2, m1, m0])  # Corner 2
+        sub_triangles.append([m0, m1, m2])  # Center hole
+        
+    sub_triangles = np.array(sub_triangles)
+    
+    # 3. Generate the interactive Plotly figure
+    print("Generating 3D plot...")
+    fig = go.Figure(data=[go.Mesh3d(
+        x=x, 
+        y=y, 
+        z=uh,
+        i=sub_triangles[:, 0], 
+        j=sub_triangles[:, 1], 
+        k=sub_triangles[:, 2],
+        colorscale='Viridis',
+        intensity=uh,  # Color purely by the solution value
+        showscale=True
+    )])
+
+    fig.update_layout(
+        title='Quadratic (P2) FEM Solution',
+        scene=dict(xaxis_title='X', yaxis_title='Y', zaxis_title='u_h'),
+        width=900, 
+        height=700
+    )
+
+    fig.write_html(filename)
+    print(f"Successfully saved P2 interactive plot to '{filename}'.")
+
+# --- usage ---
+# uh = P2(Coord, Elem, Db, Nb, f, u_D, u_N)
+plot_p2_surface_plotly(Coord, Elem, uh)
