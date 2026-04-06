@@ -10,6 +10,7 @@ def node2ele(coordinates, elements):
         rows.extend([indices[0], indices[1], indices[2]])
         cols.extend([indices[1], indices[2], indices[0]])
         data.extend([j+1, j+1, j+1])
+    # print(f"Node to Element mapping: {len(data)} entries", "rows:", len(rows), "cols:", len(cols))
     n2el = csr_matrix((data, (rows, cols)), shape=(Nv, Nv))  # take care that triangle numbering starts from 1
     return n2el
 

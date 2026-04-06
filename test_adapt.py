@@ -28,9 +28,11 @@ h = []
 l2_errors = []
 h1_errors = []
 visualize_mesh(Coord,Elem,Db,Nb)
+
 for _ in range(num):
     
     Coord, Elem, Db, Nb = adapt(Coord,Elem,Db,Nb,1,0.5, f, u_D, u_N)
+    visualize_mesh(Coord,Elem,Db,Nb)
 
     uh = P1(Coord, Elem, Db, Nb, f, u_D, u_N)
 
